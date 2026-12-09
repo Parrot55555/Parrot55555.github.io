@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Geometry Dash • Profile Card</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --neon-cyan: #00f0ff;
+    --neon-pink: #ff00aa;
+    --neon-purple: #a020f0;
+    --neon-yellow: #ffe600;
+    --bg-dark: #0a0a1a;
+    --bg-card: #12122a;
+  }
+
+  body {
+    font-family: 'Rajdhani', sans-serif;
+    background: var(--bg-dark);
+    color: #fff;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 30px 15px;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* Анимированный фон с сеткой */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,240,255,0.07) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,240,255,0.07) 1px, transparent 1px);
+    background-size: 50px 50px;
+    animation: gridMove 8s linear infinite;
+    z-index: 0;
+  }
+
+  @keyframes gridMove {
+    from { background-position: 0 0; }
+    to { background-position: 50px 50px; }
+  }
+
+  /* Плавающие неоновые пятна */
+  .glow {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(100px);
+    opacity: 0.35;
+    z-index: 0;
+    pointer-events: none;
+  }
+  .glow.a { width: 400px; height: 400px; background: var(--neon-pink); top: -100px; left: -100px; animation: float 10s ease-in-out infinite; }
+  .glow.b { width: 350px; height: 350px; background: var(--neon-cyan); bottom: -100px; right: -80px; animation: float 12s ease-in-out infinite reverse; }
+  .glow.c { width: 300px; height: 300px; background: var(--neon-purple); top: 40%; left: 60%; animation: float 14s ease-in-out infinite; }
+
+  @keyframes float {
+    0%, 100% { transform: translate(0,0) scale(1); }
+    50% { transform: translate(30px,-30px) scale(1.15); }
+  }
+
+  /* Карточка */
+  .card {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 460px;
+    background: rgba(18, 18, 42, 0.85);
+    backdrop-filter: blur(14px);
+    border-radius: 24px;
+    padding: 40px 30px 34px;
+    border: 1px solid rgba(0, 240, 255, 0.25);
+    box-shadow:
+      0 0 30px rgba(0, 240, 255, 0.15),
+      0 0 80px rgba(255, 0, 170, 0.1),
+      inset 0 0 40px rgba(0, 240, 255, 0.04);
+    text-align: center;
+    animation: cardIn 0.9s cubic-bezier(.2,.9,.3,1.2) both;
+  }
+
+  @keyframes cardIn {
+    from { opacity: 0; transform: translateY(40px) scale(0.95); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  /* Неоновая рамка-анимация по контуру */
+  .card::before {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    border-radius: 26px;
+    padding: 2px;
+    background: linear-gradient(135deg, var(--neon-cyan), var(--neon-pink), var(--neon-purple), var(--neon-cyan));
+    background-size: 300% 300%;
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    animation: borderShift 6s linear infinite;
+    pointer-events: none;
+  }
+
+  @keyframes borderShift {
+    0% { background-position: 0% 50%; }
+    100% { background-position: 300% 50%; }
+  }
+
+  /* Аватар — кубик Geometry Dash */
+  .avatar {
+    width: 110px;
+    height: 110px;
+    margin: 0 auto 22px;
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .cube {
+    width: 84px;
+    height: 84px;
+    background: linear-gradient(145deg, var(--neon-cyan), var(--neon-purple));
+    border-radius: 14px;
+    position: relative;
+    box-shadow:
+      0 0 25px var(--neon-cyan),
+      0 0 60px rgba(0, 240, 255, 0.5),
+      inset 0 0 20px rgba(255,255,255,0.3);
+    animation: cubeFloat 3s ease-in-out infinite, cubeSpin 8s linear infinite;
+  }
+
+  /* Глазки и рот — милый кубик */
+  .cube::before {
+    content: '';
+    position: absolute;
+    top: 28%;
+    left: 22%;
+    width: 14px;
+    height: 18px;
+    background: #0a0a1a;
+    border-radius: 3px;
+    box-shadow: 36px 0 0 #0a0a1a;
+  }
+  .cube::after {
+    content: '';
+    position: absolute;
+    bottom: 24%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 26px;
+    height: 8px;
+    background: #0a0a1a;
+    border-radius: 0 0 8px 8px;
+  }
+
+  @keyframes cubeFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+  @keyframes cubeSpin {
+    from { filter: hue-rotate(0deg); }
+    to { filter: hue-rotate(360deg); }
+  }
+
+  /* Пульсирующее кольцо вокруг аватара */
+  .avatar::before,
+  .avatar::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: 2px solid var(--neon-cyan);
+    border-radius: 50%;
+    animation: pulseRing 2.4s ease-out infinite;
+  }
+  .avatar::after { animation-delay: 1.2s; border-color: var(--neon-pink); }
+
+  @keyframes pulseRing {
+    0% { transform: scale(0.7); opacity: 0.9; }
+    100% { transform: scale(1.5); opacity: 0; }
+  }
+
+  /* Имя */
+  .name {
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 900;
+    font-size: 1.9rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    background: linear-gradient(90deg, var(--neon-cyan), var(--neon-pink), var(--neon-yellow));
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: textShine 4s linear infinite;
+    margin-bottom: 6px;
+  }
+
+  @keyframes textShine {
+    to { background-position: 200% center; }
+  }
+
+  /* Ник / тег */
+  .tag {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.85rem;
+    letter-spacing: 3px;
+    color: var(--neon-cyan);
+    text-transform: uppercase;
+    opacity: 0.85;
+    margin-bottom: 18px;
+  }
+
+  /* Описание */
+  .bio {
+    font-size: 1.05rem;
+    line-height: 1.5;
+    color: #c8d0e0;
+    margin-bottom: 26px;
+    font-weight: 500;
+  }
+
+  /* Статистика */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+
+  .stat {
+    background: rgba(0, 240, 255, 0.06);
+    border: 1px solid rgba(0, 240, 255, 0.2);
+    border-radius: 14px;
+    padding: 14px 8px;
+    transition: transform 0.3s, box-shadow 0.3s;
+  }
+
+  .stat:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 0 20px rgba(0, 240, 255, 0.4);
+  }
+
+  .stat-value {
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 700;
+    font-size: 1.4rem;
+    color: var(--neon-yellow);
+    text-shadow: 0 0 12px rgba(255, 230, 0, 0.6);
+  }
+
+  .stat-label {
+    font-size: 0.72rem;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #8a94b0;
+    margin-top: 4px;
+  }
+
+  /* Кнопки-соцсети */
+  .socials {
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: #fff;
+    padding: 12px 22px;
+    border-radius: 12px;
+    border: 2px solid var(--neon-cyan);
+    background: transparent;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    box-shadow: 0 0 12px rgba(0, 240, 255, 0.3);
+  }
+
+  .btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--neon-cyan);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.35s ease;
+    z-index: -1;
+  }
+
+  .btn:hover {
+    color: var(--bg-dark);
+    box-shadow: 0 0 25px var(--neon-cyan), 0 0 50px rgba(0, 240, 255, 0.5);
+  }
+  .btn:hover::before { transform: scaleX(1); }
+
+  .btn.pink {
+    border-color: var(--neon-pink);
+    box-shadow: 0 0 12px rgba(255, 0, 170, 0.3);
+  }
+  .btn.pink::before { background: var(--neon-pink); }
+  .btn.pink:hover { box-shadow: 0 0 25px var(--neon-pink), 0 0 50px rgba(255, 0, 170, 0.5); }
+
+  .btn.yellow {
+    border-color: var(--neon-yellow);
+    box-shadow: 0 0 12px rgba(255, 230, 0, 0.3);
+  }
+  .btn.yellow::before { background: var(--neon-yellow); }
+  .btn.yellow:hover { box-shadow: 0 0 25px var(--neon-yellow), 0 0 50px rgba(255, 230, 0, 0.5); }
+
+  /* Мобильная адаптация */
+  @media (max-width: 480px) {
+    .name { font-size: 1.5rem; }
+    .stats { gap: 8px; }
+    .stat-value { font-size: 1.15rem; }
+    .btn { padding: 10px 16px; font-size: 0.7rem; }
+  }
+</style>
+</head>
+<body>
+
+  <div class="glow a"></div>
+  <div class="glow b"></div>
+  <div class="glow c"></div>
+
+  <div class="card">
+    <div class="avatar">
+      <div class="cube"></div>
+    </div>
+
+    <h1 class="name">Parrot555</h1>
+    <div class="tag">Geometry Dash</div>
+
+    <p class="bio">
+      Играю в Geometry Dash, GTA, Minecraft и Brawl Stars<br>
+      ✨
+    </p>
+
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-value">1 214</div>
+        <div class="stat-label">Stars</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value">3</div>
+        <div class="stat-label">Demons</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value">#1,139,538</div>
+        <div class="stat-label">Global Rank</div>
+      </div>
+    </div>
+
+    <div class="socials">
+      <a href="https://t.me/Artem_andreev11" class="btn">Telegram</a>
+      <a href="https://rutube.ru/channel/69453229" class="btn pink">Rutube</a>
+      <a href="https://dashstats.net/u/Parrot555" class="btn yellow">Geometry Dash Profile</a>
+    </div>
+  </div>
+
+</body>
+</html>
