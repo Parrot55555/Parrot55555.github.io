@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Geometry Dash • Profile Card</title>
-<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Play:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
 
@@ -13,12 +13,13 @@
     --neon-pink: #ff00aa;
     --neon-purple: #a020f0;
     --neon-yellow: #ffe600;
+    --neon-blue: #3b82f6;
     --bg-dark: #0a0a1a;
     --bg-card: #12122a;
   }
 
   body {
-    font-family: 'Rajdhani', sans-serif;
+    font-family: 'Play', sans-serif;
     background: var(--bg-dark);
     color: #fff;
     min-height: 100vh;
@@ -30,7 +31,6 @@
     position: relative;
   }
 
-  /* Анимированный фон с сеткой */
   body::before {
     content: '';
     position: fixed;
@@ -48,7 +48,6 @@
     to { background-position: 50px 50px; }
   }
 
-  /* Плавающие неоновые пятна */
   .glow {
     position: fixed;
     border-radius: 50%;
@@ -66,7 +65,6 @@
     50% { transform: translate(30px,-30px) scale(1.15); }
   }
 
-  /* Карточка */
   .card {
     position: relative;
     z-index: 1;
@@ -90,7 +88,6 @@
     to { opacity: 1; transform: translateY(0) scale(1); }
   }
 
-  /* Неоновая рамка-анимация по контуру */
   .card::before {
     content: '';
     position: absolute;
@@ -111,7 +108,6 @@
     100% { background-position: 300% 50%; }
   }
 
-  /* Аватар — кубик Geometry Dash */
   .avatar {
     width: 110px;
     height: 110px;
@@ -135,7 +131,6 @@
     animation: cubeFloat 3s ease-in-out infinite, cubeSpin 8s linear infinite;
   }
 
-  /* Глазки и рот — милый кубик */
   .cube::before {
     content: '';
     position: absolute;
@@ -168,7 +163,6 @@
     to { filter: hue-rotate(360deg); }
   }
 
-  /* Пульсирующее кольцо вокруг аватара */
   .avatar::before,
   .avatar::after {
     content: '';
@@ -185,7 +179,6 @@
     100% { transform: scale(1.5); opacity: 0; }
   }
 
-  /* Имя */
   .name {
     font-family: 'Orbitron', sans-serif;
     font-weight: 900;
@@ -205,7 +198,6 @@
     to { background-position: 200% center; }
   }
 
-  /* Ник / тег */
   .tag {
     font-family: 'Orbitron', sans-serif;
     font-size: 0.85rem;
@@ -216,16 +208,14 @@
     margin-bottom: 18px;
   }
 
-  /* Описание */
   .bio {
-    font-size: 1.05rem;
+    font-size: 1rem;
     line-height: 1.5;
     color: #c8d0e0;
     margin-bottom: 26px;
     font-weight: 500;
   }
 
-  /* Статистика */
   .stats {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -262,15 +252,19 @@
     margin-top: 4px;
   }
 
-  /* Кнопки-соцсети */
+  /* ===== SOCIALS ===== */
   .socials {
-    display: flex;
-    justify-content: center;
-    gap: 14px;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-top: 4px;
   }
 
   .btn {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
     font-family: 'Orbitron', sans-serif;
     font-size: 0.78rem;
     font-weight: 700;
@@ -286,6 +280,9 @@
     overflow: hidden;
     transition: all 0.3s ease;
     box-shadow: 0 0 12px rgba(0, 240, 255, 0.3);
+    /* компенсация хвостового letter-spacing — текст стоит ровно по центру */
+    padding-left: calc(22px + 1.5px);
+    padding-right: 22px;
   }
 
   .btn::before {
@@ -305,6 +302,7 @@
   }
   .btn:hover::before { transform: scaleX(1); }
 
+  /* Розовая */
   .btn.pink {
     border-color: var(--neon-pink);
     box-shadow: 0 0 12px rgba(255, 0, 170, 0.3);
@@ -312,6 +310,7 @@
   .btn.pink::before { background: var(--neon-pink); }
   .btn.pink:hover { box-shadow: 0 0 25px var(--neon-pink), 0 0 50px rgba(255, 0, 170, 0.5); }
 
+  /* Жёлтая */
   .btn.yellow {
     border-color: var(--neon-yellow);
     box-shadow: 0 0 12px rgba(255, 230, 0, 0.3);
@@ -319,12 +318,43 @@
   .btn.yellow::before { background: var(--neon-yellow); }
   .btn.yellow:hover { box-shadow: 0 0 25px var(--neon-yellow), 0 0 50px rgba(255, 230, 0, 0.5); }
 
+  /* Синяя */
+  .btn.blue {
+    border-color: var(--neon-blue);
+    box-shadow: 0 0 12px rgba(59, 130, 246, 0.3);
+  }
+  .btn.blue::before { background: var(--neon-blue); }
+  .btn.blue:hover {
+    box-shadow: 0 0 25px var(--neon-blue), 0 0 50px rgba(59, 130, 246, 0.6);
+  }
+
+  /* Широкая кнопка — на весь второй ряд */
+  .btn.wide {
+    grid-column: 1 / -1;
+    letter-spacing: 2px;
+    /* компенсация трекинга для широкой кнопки */
+    padding-left: calc(22px + 2px);
+    padding-right: 22px;
+  }
+
   /* Мобильная адаптация */
   @media (max-width: 480px) {
     .name { font-size: 1.5rem; }
     .stats { gap: 8px; }
     .stat-value { font-size: 1.15rem; }
-    .btn { padding: 10px 16px; font-size: 0.7rem; }
+    .socials { gap: 8px; }
+    .btn {
+      padding: 10px 8px;
+      font-size: 0.65rem;
+      letter-spacing: 1px;
+      padding-left: calc(8px + 1px);
+      padding-right: 8px;
+    }
+    .btn.wide {
+      letter-spacing: 1.5px;
+      padding-left: calc(8px + 1.5px);
+      padding-right: 8px;
+    }
   }
 </style>
 </head>
@@ -357,15 +387,16 @@
         <div class="stat-label">Demons</div>
       </div>
       <div class="stat">
-        <div class="stat-value">#1,139,538</div>
+        <div class="stat-value">#1,139,967</div>
         <div class="stat-label">Global Rank</div>
       </div>
     </div>
 
     <div class="socials">
-      <a href="https://t.me/Artem_andreev11" class="btn">Telegram</a>
-      <a href="https://rutube.ru/channel/69453229" class="btn pink">Rutube</a>
-      <a href="https://dashstats.net/u/Parrot555" class="btn yellow">Geometry Dash Profile</a>
+      <a href="https://t.me/Artem_andreev11" class="btn" target="blank">Telegram</a>
+      <a href="https://rutube.ru/channel/69453229" class="btn pink" target="blank">Rutube</a>
+      <a href="https://steamcommunity.com/id/Parrot43" class="btn blue" target="blank">Steam</a>
+      <a href="https://dashstats.net/u/Parrot555" class="btn yellow wide" target="blank">Geometry Dash Profile</a>
     </div>
   </div>
 
