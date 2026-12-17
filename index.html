@@ -423,12 +423,12 @@
   backdrop-filter: blur(6px);
 }
 
+/* контейнер модалки — теперь вертикальный, QR сверху, код снизу */
 .qr-inner {
   position: relative;
   z-index: 1;
-  width: min(320px, 80vw);
-  aspect-ratio: 1 / 1;
-  padding: 14px;
+  width: min(340px, 85vw);
+  padding: 16px;
   background: #fff;
   border-radius: 20px;
   border: 2px solid #ff8a00;
@@ -436,13 +436,22 @@
     0 0 25px rgba(255, 138, 0, 0.6),
     0 0 60px rgba(0, 200, 255, 0.3);
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
+  gap: 12px;
   transform: scale(0.9);
   transition: transform 0.35s cubic-bezier(.2,.9,.3,1.3);
 }
 .qr-modal.open .qr-inner { transform: scale(1); }
 
+/* квадрат именно для QR — сохраняем aspect-ratio на обёртке */
+.qr-media {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
 .qr-img {
   width: 100%;
   height: 100%;
@@ -450,6 +459,44 @@
   display: block;
 }
 
+/* строка с кодом дружбы */
+.qr-friend {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.qr-friend-label {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.68rem;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: #8a94b0;
+}
+.friend-code {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: #0a0a1a;
+  background: #fff;
+  border: 2px dashed #ff8a00;
+  border-radius: 10px;
+  padding: 8px 14px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  user-select: none;
+}
+.friend-code:hover {
+  background: #ff8a00;
+  color: #fff;
+  box-shadow: 0 0 16px rgba(255, 138, 0, 0.6);
+  transform: translateY(-1px);
+}
+.friend-code:active { transform: translateY(0) scale(0.97); }
+
+/* кнопка закрытия — оставляем как была */
 .qr-close {
   position: absolute;
   top: -14px;
@@ -473,6 +520,34 @@
   background: #ff8a00;
   color: #0a0a1a;
   transform: scale(1.1);
+}
+
+body.modal-open { overflow: hidden; }
+
+/* ===== TOAST ===== */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 28px;
+  transform: translate(-50%, 20px);
+  z-index: 1000;
+  padding: 10px 18px;
+  border-radius: 12px;
+  background: rgba(10, 10, 26, 0.95);
+  border: 2px solid #ff8a00;
+  color: #fff;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.78rem;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  box-shadow: 0 0 20px rgba(255, 138, 0, 0.6);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+.toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
 }
 
 body.modal-open { overflow: hidden; }
@@ -529,11 +604,20 @@ body.modal-open { overflow: hidden; }
 
     <div class="qr-modal" id="qrModal" hidden>
       <div class="qr-backdrop" data-close></div>
-      <div class="qr-inner" role="dialog" aria-modal="true" aria-label="QR-код">
+      <div class="qr-inner" role="dialog" aria-modal="true" aria-label="QR-код и код дружбы">
         <button type="button" class="qr-close" data-close aria-label="Закрыть">×</button>
-        <img src="SubwayQR.svg" alt="QR-код Subway Surfers" class="qr-img" loading="lazy" decoding="async">
+        <div class="qr-media">
+          <img src="SubwayQR.svg" alt="QR-код Subway Surfers" class="qr-img" loading="lazy" decoding="async">
+        </div>
+        <div class="qr-friend">
+          <span class="qr-friend-label">Код дружбы</span>
+          <button type="button" class="friend-code" id="friendCode" title="Нажмите, чтобы скопировать">
+            PD2DXDPCI4DFBY
+          </button>
+        </div>
       </div>
     </div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script>
     (function () {
@@ -570,36 +654,69 @@ body.modal-open { overflow: hidden; }
 
 
     (function () {
-      const toggle = document.getElementById('qrToggle');
-      const modal  = document.getElementById('qrModal');
+      const toggle  = document.getElementById('qrToggle');
+      const modal   = document.getElementById('qrModal');
+      const toast   = document.getElementById('toast');
+      const codeBtn = document.getElementById('friendCode');
       if (!toggle || !modal) return;
-    
-      function open() {
-        modal.hidden = false;
-        requestAnimationFrame(() => modal.classList.add('open'))    ;
-        toggle.setAttribute('aria-expanded', 'true');
-        document.body.classList.add('modal-open');
+
+    function open() {
+      modal.hidden = false;
+      requestAnimationFrame(() => modal.classList.add('open'));
+      toggle.setAttribute('aria-expanded', 'true');
+      document.body.classList.add('modal-open');
+    }
+
+    function close() {
+      modal.classList.remove('open');
+      toggle.setAttribute('aria-expanded', 'false');
+      document.body.classList.remove('modal-open');
+      const onEnd = (e) => {
+        if (e.propertyName === 'opacity') {
+          modal.hidden = true;
+          modal.removeEventListener('transitionend', onEnd);
+        }
+      };
+      modal.addEventListener('transitionend', onEnd);
+    }
+
+    // --- toast ---
+    let toastTimer = null;
+    function showToast(text) {
+      toast.textContent = text;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 1800);
+    }
+
+    // --- копирование кода дружбы ---
+    async function copyCode() {
+      const code = codeBtn.textContent.trim();
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(code);
+        } else {
+          // fallback для http / старых браузеров
+          const ta = document.createElement('textarea');
+          ta.value = code;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+        }
+        showToast('Код скопирован ✓');
+      } catch (err) {
+        showToast('Не удалось скопировать');
       }
-    
-      function close() {
-        modal.classList.remove('open');
-        toggle.setAttribute('aria-expanded', 'false');
-        document.body.classList.remove('modal-open');
-        const onEnd = (e) => {
-          if (e.propertyName === 'opacity') {
-            modal.hidden = true;
-            modal.removeEventListener('transitionend', onEnd);
-          }
-        };
-        modal.addEventListener('transitionend', onEnd);
-      }
-    
-      toggle.addEventListener('click', open);
-    
-      modal.querySelectorAll('[data-close]').forEach(el => {
-        el.addEventListener('click', close);
-      });
-    
+    }
+
+    toggle.addEventListener('click', open);
+    modal.querySelectorAll('[data-close]').forEach(el => el.addEventListener('click', close));
+
+      if (codeBtn) codeBtn.addEventListener('click', copyCode);
+
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape' && !modal.hidden) close();
       });
