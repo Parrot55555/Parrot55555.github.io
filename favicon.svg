@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" shape-rendering="geometricPrecision">
+  <defs>
+    <!-- вертикальный жёлто-оранжевый градиент как у оригинала -->
+    <linearGradient id="cubeBody" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%"   stop-color="#fff000"/>
+      <stop offset="45%"  stop-color="#ffd200"/>
+      <stop offset="100%" stop-color="#ff8a00"/>
+    </linearGradient>
+  </defs>
+
+  <!-- чёрная рамка-подложка (толстая, со скруглением как на референсе) -->
+  <rect x="4" y="4" width="56" height="56" rx="7" ry="7" fill="#000000"/>
+
+  <!-- тело куба: жёлто-оранжевый градиент -->
+  <rect x="9" y="9" width="46" height="46" rx="3" ry="3" fill="url(#cubeBody)"/>
+
+  <!-- глаза: чёрные квадраты + голубая заливка внутри -->
+  <rect x="18" y="18" width="12" height="12" fill="#000000"/>
+  <rect x="21" y="21" width="6" height="6" fill="#00ffff"/>
+
+  <rect x="34" y="18" width="12" height="12" fill="#000000"/>
+  <rect x="37" y="21" width="6" height="6" fill="#00ffff"/>
+
+  <!-- рот: чёрный прямоугольник + голубая полоса -->
+  <rect x="17" y="36" width="30" height="11" fill="#000000"/>
+  <rect x="20" y="39" width="24" height="5" fill="#00ffff"/>
+</svg>
