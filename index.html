@@ -383,6 +383,104 @@
       padding-right: 8px;
     }
   }
+  /* ===== SUBWAY SURFERS BUTTON ===== */
+.btn.subway {
+  border-color: #ff8a00;
+  color: #fff;
+  box-shadow: 0 0 12px rgba(255, 138, 0, 0.35);
+  background: linear-gradient(90deg, rgba(255,138,0,0.08), rgba(0,200,255,0.08));
+  font-family: 'Orbitron', sans-serif;
+}
+.btn.subway::before {
+  background: linear-gradient(90deg, #ff8a00, #ffd000, #00c8ff);
+}
+.btn.subway:hover {
+  box-shadow: 0 0 25px #ff8a00, 0 0 50px rgba(255, 208, 0, 0.5);
+}
+/* ===== QR MODAL ===== */
+.qr-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+.qr-modal.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+.qr-modal[hidden] { display: none; }
+
+.qr-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(10, 10, 26, 0.75);
+  backdrop-filter: blur(6px);
+}
+
+.qr-inner {
+  position: relative;
+  z-index: 1;
+  width: min(320px, 80vw);
+  aspect-ratio: 1 / 1;
+  padding: 14px;
+  background: #fff;
+  border-radius: 20px;
+  border: 2px solid #ff8a00;
+  box-shadow:
+    0 0 25px rgba(255, 138, 0, 0.6),
+    0 0 60px rgba(0, 200, 255, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: scale(0.9);
+  transition: transform 0.35s cubic-bezier(.2,.9,.3,1.3);
+}
+.qr-modal.open .qr-inner { transform: scale(1); }
+
+.qr-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.qr-close {
+  position: absolute;
+  top: -14px;
+  right: -14px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 2px solid #ff8a00;
+  background: #0a0a1a;
+  color: #ff8a00;
+  font-size: 1.2rem;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 12px rgba(255, 138, 0, 0.6);
+  transition: transform 0.2s, background 0.2s;
+}
+.qr-close:hover {
+  background: #ff8a00;
+  color: #0a0a1a;
+  transform: scale(1.1);
+}
+
+body.modal-open { overflow: hidden; }
+
+/* мобильная адаптация */
+@media (max-width: 480px) {
+  
+}
 </style>
 </head>
 <body>
@@ -424,8 +522,19 @@
       <a href="https://rutube.ru/channel/69453229" class="btn pink" target="blank">Rutube</a>
       <a href="https://steamcommunity.com/id/Parrot43" class="btn blue" target="blank">Steam</a>
       <a href="https://dashstats.net/u/Parrot555" class="btn yellow wide" target="blank">Geometry Dash Profile</a>
+      <button type="button" class="btn subway wide" id="qrToggle" aria-expanded="false" aria-controls="qrModal">
+        Subway Surfers • QR
+      </button>
     </div>
-  </div>
+
+    <div class="qr-modal" id="qrModal" hidden>
+      <div class="qr-backdrop" data-close></div>
+      <div class="qr-inner" role="dialog" aria-modal="true" aria-label="QR-код">
+        <button type="button" class="qr-close" data-close aria-label="Закрыть">×</button>
+        <img src="SubwayQR.svg" alt="QR-код Subway Surfers" class="qr-img" loading="lazy" decoding="async">
+      </div>
+    </div>
+
   <script>
     (function () {
       const cube = document.getElementById('gdCube');
@@ -456,6 +565,43 @@
           e.preventDefault();
           jump();
         }
+      });
+    })();
+
+
+    (function () {
+      const toggle = document.getElementById('qrToggle');
+      const modal  = document.getElementById('qrModal');
+      if (!toggle || !modal) return;
+    
+      function open() {
+        modal.hidden = false;
+        requestAnimationFrame(() => modal.classList.add('open'))    ;
+        toggle.setAttribute('aria-expanded', 'true');
+        document.body.classList.add('modal-open');
+      }
+    
+      function close() {
+        modal.classList.remove('open');
+        toggle.setAttribute('aria-expanded', 'false');
+        document.body.classList.remove('modal-open');
+        const onEnd = (e) => {
+          if (e.propertyName === 'opacity') {
+            modal.hidden = true;
+            modal.removeEventListener('transitionend', onEnd);
+          }
+        };
+        modal.addEventListener('transitionend', onEnd);
+      }
+    
+      toggle.addEventListener('click', open);
+    
+      modal.querySelectorAll('[data-close]').forEach(el => {
+        el.addEventListener('click', close);
+      });
+    
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !modal.hidden) close();
       });
     })();
   </script>
